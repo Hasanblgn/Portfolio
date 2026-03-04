@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hasan Bilgen — Engineering Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e28;
+    --border: #232736;
+    --accent: #e8ff47;
+    --accent2: #47c4ff;
+    --accent3: #ff6b47;
+    --text: #e8eaf0;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 2.5rem 1.5rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    overflow-y: auto;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  .sidebar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.875rem;
+    color: var(--text-dim);
+    border: 1px solid transparent;
+  }
+
+  .nav-item:hover, .nav-item.active {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .nav-item.active {
+    color: var(--accent);
+    border-color: rgba(232,255,71,0.2);
+  }
+
+  .nav-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .nav-dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .skill-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-dim);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #22c55e;
+    border-radius: 50%;
+    margin-right: 0.4rem;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* MAIN */
+  .main {
+    padding: 2.5rem 3rem;
+    overflow-y: auto;
+  }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* PAGE HEADER */
+  .page-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .page-title span { color: var(--accent); }
+
+  .page-sub {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(232,255,71,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-name .accent { color: var(--accent); }
+
+  .hero-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent2);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .hero-desc {
+    color: var(--text-dim);
+    max-width: 560px;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+
+  .card:hover {
+    border-color: rgba(232,255,71,0.3);
+    transform: translateY(-2px);
+  }
+
+  .card-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 0.75rem;
+  }
+
+  .tag-cad { background: rgba(71,196,255,0.1); color: var(--accent2); border: 1px solid rgba(71,196,255,0.2); }
+  .tag-apqp { background: rgba(232,255,71,0.1); color: var(--accent); border: 1px solid rgba(232,255,71,0.2); }
+  .tag-cost { background: rgba(255,107,71,0.1); color: var(--accent3); border: 1px solid rgba(255,107,71,0.2); }
+  .tag-note { background: rgba(168,85,247,0.1); color: #a855f7; border: 1px solid rgba(168,85,247,0.2); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .card-desc {
+    font-size: 0.825rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .card-footer {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .card-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+  }
+
+  .card-status {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+  }
+
+  .status-progress { background: rgba(232,255,71,0.1); color: var(--accent); }
+  .status-planned { background: rgba(107,114,128,0.1); color: var(--text-muted); }
+  .status-done { background: rgba(34,197,94,0.1); color: #22c55e; }
+
+  /* NOTES / JOURNAL */
+  .note-composer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .note-composer-header {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+
+  .note-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .note-input:focus {
+    border-color: rgba(232,255,71,0.4);
+  }
+
+  .note-controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    align-items: center;
+  }
+
+  .note-category {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.4rem 0.75rem;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .btn {
+    padding: 0.45rem 1rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0d0f14;
+  }
+
+  .btn-primary:hover {
+    background: #d4eb00;
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: #ef4444;
+    border: 1px solid transparent;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.7rem;
+  }
+
+  .btn-danger:hover { border-color: #ef4444; }
+
+  /* NOTES LIST */
+  .notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .note-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .note-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.6rem;
+  }
+
+  .note-meta {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .note-text {
+    font-size: 0.875rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .note-timestamp {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+  }
+
+  /* PROJECTS PAGE */
+  .project-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .form-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus { border-color: rgba(232,255,71,0.4); }
+
+  .form-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .form-field { display: flex; flex-direction: column; }
+
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 4px;
+    margin-top: 0.75rem;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+  }
+
+  .empty-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  /* ROADMAP */
+  .roadmap-timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .roadmap-timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.4rem;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), var(--border));
+  }
+
+  .roadmap-item {
+    position: relative;
+    padding-bottom: 2rem;
+  }
+
+  .roadmap-item::before {
+    content: '';
+    position: absolute;
+    left: -1.65rem;
+    top: 0.4rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(232,255,71,0.5);
+  }
+
+  .roadmap-item.future::before {
+    background: var(--border);
+    box-shadow: none;
+  }
+
+  .roadmap-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+
+  .roadmap-item.future .roadmap-period { color: var(--text-muted); }
+
+  .roadmap-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .roadmap-desc {
+    font-size: 0.825rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .roadmap-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .roadmap-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; }
+    .main { padding: 1.5rem; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo">HB<span>.</span>portfolio</div>
+    </div>
+
+    <nav>
+      <div class="sidebar-label">Navigation</div>
+      <div class="nav-item active" onclick="showPage('home')">
+        <div class="nav-dot"></div> Overview
+      </div>
+      <div class="nav-item" onclick="showPage('projects')">
+        <div class="nav-dot"></div> Projects
+      </div>
+      <div class="nav-item" onclick="showPage('notes')">
+        <div class="nav-dot"></div> Work Notes
+      </div>
+      <div class="nav-item" onclick="showPage('roadmap')">
+        <div class="nav-dot"></div> Career Roadmap
+      </div>
+    </nav>
+
+    <div>
+      <div class="sidebar-label">Core Skills</div>
+      <div class="skills-grid">
+        <span class="skill-tag">Siemens NX</span>
+        <span class="skill-tag">Teamcenter</span>
+        <span class="skill-tag">SAP</span>
+        <span class="skill-tag">GD&T</span>
+        <span class="skill-tag">APQP/PPAP</span>
+        <span class="skill-tag">PLM</span>
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">FEA</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div><span class="status-dot"></span>Open to opportunities</div>
+      <div style="margin-top:0.5rem">Istanbul, Türkiye</div>
+      <div style="margin-top:0.25rem; color:#6b7280">hasan-bilgen@outlook.com</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page active">
+      <div class="hero">
+        <div class="hero-title">// mechanical engineer</div>
+        <div class="hero-name">Hasan <span class="accent">Bilgen</span></div>
+        <p class="hero-desc">
+          Mechanical engineer with hands-on experience in product lifecycle management, plastic injection molding, and technical validation. Delivered $3M+ in savings at BSH through tooling optimization and cross-functional project execution.
+        </p>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-value">$1.4M</div>
+            <div class="stat-label">mold savings</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">€1.7M</div>
+            <div class="stat-label">component savings</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">2 yrs</div>
+            <div class="stat-label">at BSH</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">3</div>
+            <div class="stat-label">portfolio projects</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Portfolio Projects</div>
+      <div class="cards-grid">
+        <div class="card" onclick="showPage('projects')">
+          <span class="card-tag tag-cad">CAD & Design</span>
+          <div class="card-title">Injection Molded Housing Design</div>
+          <p class="card-desc">Full design cycle of a plastic housing component — GD&T, draft analysis, mold optimization, and manufacturing notes in Siemens NX.</p>
+          <div class="card-footer">
+            <span class="card-date">In progress</span>
+            <span class="card-status status-progress">● Active</span>
+          </div>
+        </div>
+        <div class="card" onclick="showPage('projects')">
+          <span class="card-tag tag-apqp">APQP / PPAP</span>
+          <div class="card-title">PPAP Package Documentation</div>
+          <p class="card-desc">Fictional but realistic PPAP submission for an automotive bracket — Control Plan, Process Flow, FMEA table, and MSA summary.</p>
+          <div class="card-footer">
+            <span class="card-date">Planned</span>
+            <span class="card-status status-planned">○ Planned</span>
+          </div>
+        </div>
+        <div class="card" onclick="showPage('projects')">
+          <span class="card-tag tag-cost">Cost Analysis</span>
+          <div class="card-title">Cycle Time Optimization Study</div>
+          <p class="card-desc">Python-driven data analysis of injection molding cycle time reduction — root cause breakdown with before/after projections.</p>
+          <div class="card-footer">
+            <span class="card-date">Planned</span>
+            <span class="card-status status-planned">○ Planned</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Recent Notes</div>
+      <div id="home-notes-preview"></div>
+    </div>
+
+    <!-- PROJECTS PAGE -->
+    <div id="page-projects" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Projects <span>//</span></div>
+          <div class="page-sub">$ ls -la ./portfolio/projects</div>
+        </div>
+        <button class="btn btn-primary" onclick="toggleProjectForm()">+ Add Project</button>
+      </div>
+
+      <div id="project-form-wrap" style="display:none;">
+        <div class="project-form">
+          <div class="sidebar-label" style="margin-bottom:1rem">New Project</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">Project Title</label>
+              <input class="form-input" id="proj-title" placeholder="e.g. FEA bracket analysis">
+            </div>
+            <div class="form-field">
+              <label class="form-label">Category</label>
+              <select class="form-input" id="proj-cat">
+                <option value="cad">CAD & 3D Modeling</option>
+                <option value="apqp">APQP / PPAP</option>
+                <option value="cost">Cost Optimization</option>
+                <option value="data">Data / Python</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field" style="margin-bottom:0.75rem">
+            <label class="form-label">Description</label>
+            <textarea class="form-input" id="proj-desc" rows="2" placeholder="What is this project about?"></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">Status</label>
+              <select class="form-input" id="proj-status">
+                <option value="planned">Planned</option>
+                <option value="progress">In Progress</option>
+                <option value="done">Completed</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Progress % (0–100)</label>
+              <input class="form-input" id="proj-progress" type="number" min="0" max="100" value="0">
+            </div>
+          </div>
+          <div style="display:flex;gap:0.75rem;margin-top:1rem">
+            <button class="btn btn-primary" onclick="addProject()">Save Project</button>
+            <button class="btn btn-ghost" onclick="toggleProjectForm()">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="projects-list"></div>
+    </div>
+
+    <!-- NOTES PAGE -->
+    <div id="page-notes" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Work <span>Notes</span></div>
+          <div class="page-sub">$ cat ./journal/entries.log</div>
+        </div>
+      </div>
+
+      <div class="note-composer">
+        <div class="note-composer-header">// new entry</div>
+        <textarea class="note-input" id="note-input" placeholder="Document your progress, observations, learnings, or ideas..."></textarea>
+        <div class="note-controls">
+          <select class="note-category" id="note-cat">
+            <option value="cad">CAD Work</option>
+            <option value="apqp">APQP/PPAP</option>
+            <option value="cost">Cost Analysis</option>
+            <option value="learning">Learning</option>
+            <option value="idea">Idea</option>
+            <option value="general">General</option>
+          </select>
+          <button class="btn btn-primary" onclick="addNote()">Log Entry</button>
+          <button class="btn btn-ghost" onclick="clearNote()">Clear</button>
+        </div>
+      </div>
+
+      <div class="notes-list" id="notes-list">
+        <div class="empty-state">
+          <span class="empty-icon">📋</span>
+          No entries yet. Start documenting your work above.
+        </div>
+      </div>
+    </div>
+
+    <!-- ROADMAP PAGE -->
+    <div id="page-roadmap" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Career <span>Roadmap</span></div>
+          <div class="page-sub">$ cat ./career/plan_2026_2031.md</div>
+        </div>
+      </div>
+
+      <div class="roadmap-timeline">
+        <div class="roadmap-item">
+          <div class="roadmap-period">Now — Month 2 · 2026</div>
+          <div class="roadmap-title">Build Portfolio & Apply</div>
+          <p class="roadmap-desc">Complete the 3 core portfolio projects (CAD, APQP, Cost Analysis). Apply to Tier 1 automotive suppliers in Turkey and Germany. Target: Arçelik, Ford Otosan, Bosch, Continental.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Siemens NX</span>
+            <span class="roadmap-tag">APQP/PPAP docs</span>
+            <span class="roadmap-tag">Python analysis</span>
+            <span class="roadmap-tag">LinkedIn optimize</span>
+          </div>
+        </div>
+
+        <div class="roadmap-item">
+          <div class="roadmap-period">Month 3–6 · 2026</div>
+          <div class="roadmap-title">Land First Role & Specialize</div>
+          <p class="roadmap-desc">Secure a Product/Component Engineer or Supplier Quality Engineer role. Focus on building domain depth in either EV components, tooling, or structural systems.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">FMEA hands-on</span>
+            <span class="roadmap-tag">IATF 16949</span>
+            <span class="roadmap-tag">FEA basics (ANSYS)</span>
+          </div>
+        </div>
+
+        <div class="roadmap-item future">
+          <div class="roadmap-period">Year 2–3 · 2027–2028</div>
+          <div class="roadmap-title">Systems Integration / Lead Engineer</div>
+          <p class="roadmap-desc">Move into a cross-system role coordinating between design, manufacturing, and suppliers. Start managing small engineering workstreams independently.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Project leadership</span>
+            <span class="roadmap-tag">Cross-functional</span>
+            <span class="roadmap-tag">Europe relocation?</span>
+          </div>
+        </div>
+
+        <div class="roadmap-item future">
+          <div class="roadmap-period">Year 4–5 · 2029–2031</div>
+          <div class="roadmap-title">Senior / Technical Program Manager</div>
+          <p class="roadmap-desc">Transition to a senior technical role or TPM position. Target €70k–€100k range in Western Europe or equivalent leadership role in Turkish defence/automotive sector.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">PMP consideration</span>
+            <span class="roadmap-tag">€70k–€100k target</span>
+            <span class="roadmap-tag">Team leadership</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // STATE
+  let notes = JSON.parse(localStorage.getItem('hb_notes') || '[]');
+  let projects = JSON.parse(localStorage.getItem('hb_projects') || JSON.stringify([
+    { id: 1, title: 'Injection Molded Housing Design', cat: 'cad', desc: 'Full design cycle of a plastic housing component — GD&T, draft analysis, mold optimization in Siemens NX.', status: 'progress', progress: 20, date: '2026-03-01' },
+    { id: 2, title: 'PPAP Package Documentation', cat: 'apqp', desc: 'Fictional but realistic PPAP submission for an automotive bracket — Control Plan, Process Flow, FMEA, MSA.', status: 'planned', progress: 0, date: '2026-03-01' },
+    { id: 3, title: 'Cycle Time Optimization Study', cat: 'cost', desc: 'Python-driven data analysis of injection molding cycle time reduction with before/after projections.', status: 'planned', progress: 0, date: '2026-03-01' }
+  ]));
+
+  function save() {
+    localStorage.setItem('hb_notes', JSON.stringify(notes));
+    localStorage.setItem('hb_projects', JSON.stringify(projects));
+  }
+
+  // NAVIGATION
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    const items = document.querySelectorAll('.nav-item');
+    const map = { home: 0, projects: 1, notes: 2, roadmap: 3 };
+    items[map[id]].classList.add('active');
+    if (id === 'home') renderHomeNotes();
+    if (id === 'projects') renderProjects();
+    if (id === 'notes') renderNotes();
+  }
+
+  // NOTES
+  function addNote() {
+    const text = document.getElementById('note-input').value.trim();
+    const cat = document.getElementById('note-cat').value;
+    if (!text) return;
+    notes.unshift({ id: Date.now(), text, cat, date: new Date().toISOString() });
+    save();
+    document.getElementById('note-input').value = '';
+    renderNotes();
+    renderHomeNotes();
+  }
+
+  function clearNote() { document.getElementById('note-input').value = ''; }
+
+  function deleteNote(id) {
+    notes = notes.filter(n => n.id !== id);
+    save(); renderNotes(); renderHomeNotes();
+  }
+
+  const catLabels = { cad: 'CAD Work', apqp: 'APQP/PPAP', cost: 'Cost Analysis', learning: 'Learning', idea: 'Idea', general: 'General', data: 'Data/Python', other: 'Other' };
+  const catColors = { cad: 'tag-cad', apqp: 'tag-apqp', cost: 'tag-cost', learning: 'tag-note', idea: 'tag-note', general: '', data: 'tag-cad', other: '' };
+
+  function renderNotes() {
+    const el = document.getElementById('notes-list');
+    if (!notes.length) {
+      el.innerHTML = '<div class="empty-state"><span class="empty-icon">📋</span>No entries yet. Start documenting your work above.</div>';
+      return;
+    }
+    el.innerHTML = notes.map(n => `
+      <div class="note-item">
+        <div class="note-item-header">
+          <div class="note-meta">
+            <span class="card-tag ${catColors[n.cat] || ''}" style="margin:0">${catLabels[n.cat] || n.cat}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem">
+            <span class="note-timestamp">${new Date(n.date).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span>
+            <button class="btn btn-danger" onclick="deleteNote(${n.id})">✕</button>
+          </div>
+        </div>
+        <div class="note-text">${escHtml(n.text)}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderHomeNotes() {
+    const el = document.getElementById('home-notes-preview');
+    if (!notes.length) {
+      el.innerHTML = '<div class="empty-state" style="padding:1.5rem"><span class="empty-icon">✏️</span>No notes yet — head to Work Notes to log your first entry.</div>';
+      return;
+    }
+    const recent = notes.slice(0, 2);
+    el.innerHTML = recent.map(n => `
+      <div class="note-item" style="margin-bottom:0.75rem">
+        <div class="note-item-header">
+          <span class="card-tag ${catColors[n.cat] || ''}" style="margin:0">${catLabels[n.cat] || n.cat}</span>
+          <span class="note-timestamp">${new Date(n.date).toLocaleDateString('en-GB', {day:'2-digit',month:'short'})}</span>
+        </div>
+        <div class="note-text" style="margin-top:0.5rem">${escHtml(n.text.slice(0, 120))}${n.text.length > 120 ? '...' : ''}</div>
+      </div>
+    `).join('');
+  }
+
+  // PROJECTS
+  function toggleProjectForm() {
+    const el = document.getElementById('project-form-wrap');
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function addProject() {
+    const title = document.getElementById('proj-title').value.trim();
+    const desc = document.getElementById('proj-desc').value.trim();
+    const cat = document.getElementById('proj-cat').value;
+    const status = document.getElementById('proj-status').value;
+    const progress = parseInt(document.getElementById('proj-progress').value) || 0;
+    if (!title) return;
+    projects.unshift({ id: Date.now(), title, desc, cat, status, progress, date: new Date().toISOString().split('T')[0] });
+    save();
+    document.getElementById('proj-title').value = '';
+    document.getElementById('proj-desc').value = '';
+    document.getElementById('proj-progress').value = '0';
+    toggleProjectForm();
+    renderProjects();
+  }
+
+  function deleteProject(id) {
+    projects = projects.filter(p => p.id !== id);
+    save(); renderProjects();
+  }
+
+  const statusLabel = { planned: '○ Planned', progress: '● In Progress', done: '✓ Done' };
+  const statusClass = { planned: 'status-planned', progress: 'status-progress', done: 'status-done' };
+  const catClass = { cad: 'tag-cad', apqp: 'tag-apqp', cost: 'tag-cost', data: 'tag-cad', other: '' };
+  const catLabel = { cad: 'CAD & Modeling', apqp: 'APQP / PPAP', cost: 'Cost Analysis', data: 'Data / Python', other: 'Other' };
+
+  function renderProjects() {
+    const el = document.getElementById('projects-list');
+    if (!projects.length) {
+      el.innerHTML = '<div class="empty-state"><span class="empty-icon">🗂️</span>No projects yet. Add your first one above.</div>';
+      return;
+    }
+    el.innerHTML = `<div class="cards-grid">${projects.map(p => `
+      <div class="card">
+        <span class="card-tag ${catClass[p.cat] || ''}">${catLabel[p.cat] || p.cat}</span>
+        <div class="card-title">${escHtml(p.title)}</div>
+        <p class="card-desc">${escHtml(p.desc || '')}</p>
+        <div class="progress-bar-wrap"><div class="progress-bar" style="width:${p.progress}%"></div></div>
+        <div class="card-footer">
+          <span class="card-date">${p.progress}% complete · ${p.date}</span>
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <span class="card-status ${statusClass[p.status]}">${statusLabel[p.status]}</span>
+            <button class="btn btn-danger" onclick="deleteProject(${p.id})">✕</button>
+          </div>
+        </div>
+      </div>
+    `).join('')}</div>`;
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // INIT
+  renderHomeNotes();
+  renderProjects();
+</script>
+</body>
+</html>
